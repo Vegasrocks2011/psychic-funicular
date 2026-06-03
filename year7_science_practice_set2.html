@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Year 7 Science -- Practice Questions (Set 2)</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e1117;
+    --surface: #181d27;
+    --card: #1e2535;
+    --border: #2a3245;
+    --accent: #4f9cf9;
+    --accent2: #7ee8a2;
+    --accent3: #f9a84f;
+    --accent4: #f96f6f;
+    --text: #e8edf5;
+    --muted: #8892a4;
+    --correct: #7ee8a2;
+    --wrong: #f96f6f;
+    --neutral: #4f9cf9;
+    --topic-bio: #a78bfa;
+    --topic-chem: #f9a84f;
+    --topic-phys: #4f9cf9;
+    --topic-eco: #7ee8a2;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* -- HEADER -- */
+  header {
+    background: linear-gradient(135deg, #111827 0%, #1a2340 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 28px 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(12px);
+  }
+  header h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1.4rem, 3vw, 2rem);
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    background: linear-gradient(90deg, #4f9cf9, #7ee8a2);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  header p { color: var(--muted); font-size: 0.9rem; }
+
+  /* -- PROGRESS BAR -- */
+  #progress-bar-wrap {
+    background: var(--border);
+    border-radius: 4px;
+    height: 6px;
+    margin-top: 12px;
+    overflow: hidden;
+  }
+  #progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 4px;
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+  #progress-text {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-top: 4px;
+    text-align: right;
+  }
+
+  /* -- TOPIC NAV -- */
+  #topic-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 20px 32px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+  .topic-btn {
+    padding: 7px 16px;
+    border-radius: 30px;
+    border: 1.5px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 500;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .topic-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .topic-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .topic-btn[data-topic="Biology"].active { background: var(--topic-bio); border-color: var(--topic-bio); }
+  .topic-btn[data-topic="Chemistry"].active { background: var(--topic-chem); border-color: var(--topic-chem); color: #111; }
+  .topic-btn[data-topic="Physics"].active { background: var(--topic-phys); border-color: var(--topic-phys); }
+  .topic-btn[data-topic="Ecology"].active { background: var(--topic-eco); border-color: var(--topic-eco); color: #111; }
+
+  /* -- MAIN -- */
+  main {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 32px 20px 80px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  /* -- SECTION HEADING -- */
+  .section-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Syne', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-bottom: 6px;
+  }
+  .bio-label { background: rgba(167,139,250,0.12); color: var(--topic-bio); }
+  .chem-label { background: rgba(249,168,79,0.12); color: var(--topic-chem); }
+  .phys-label { background: rgba(79,156,249,0.12); color: var(--topic-phys); }
+  .eco-label { background: rgba(126,232,162,0.12); color: var(--topic-eco); }
+
+  /* -- QUESTION GROUP -- */
+  .question-group {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    transition: opacity 0.3s;
+  }
+  .question-group.hidden { display: none; }
+
+  .group-header {
+    padding: 18px 24px 14px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .q-number {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 0.9rem;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .bio-num { background: rgba(167,139,250,0.15); color: var(--topic-bio); }
+  .chem-num { background: rgba(249,168,79,0.15); color: var(--topic-chem); }
+  .phys-num { background: rgba(79,156,249,0.15); color: var(--topic-phys); }
+  .eco-num { background: rgba(126,232,162,0.15); color: var(--topic-eco); }
+
+  .group-header h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .group-header p {
+    font-size: 0.83rem;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+
+  /* -- INDIVIDUAL QUESTION -- */
+  .question-item {
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+  }
+  .question-item:last-child { border-bottom: none; }
+
+  .q-stem {
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 14px;
+    line-height: 1.6;
+  }
+  .marks-badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1px 8px;
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+
+  /* MCQ */
+  .mcq-options {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .mcq-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    cursor: pointer;
+    transition: all 0.18s;
+    font-size: 0.9rem;
+    color: var(--text);
+    background: transparent;
+    text-align: left;
+  }
+  .mcq-option:hover:not(.locked) { border-color: var(--accent); background: rgba(79,156,249,0.06); }
+  .mcq-option .opt-circle {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    font-size: 0.75rem;
+    font-weight: 700;
+    transition: all 0.18s;
+  }
+  .mcq-option.selected { border-color: var(--accent); background: rgba(79,156,249,0.06); }
+  .mcq-option.selected .opt-circle { border-color: var(--accent); background: var(--accent); color: #fff; }
+  .mcq-option.correct-chosen { border-color: var(--correct) !important; background: rgba(126,232,162,0.08) !important; }
+  .mcq-option.correct-chosen .opt-circle { border-color: var(--correct) !important; background: var(--correct) !important; color: #111 !important; }
+  .mcq-option.wrong-chosen { border-color: var(--wrong) !important; background: rgba(249,111,111,0.08) !important; }
+  .mcq-option.wrong-chosen .opt-circle { border-color: var(--wrong) !important; background: var(--wrong) !important; color: #fff !important; }
+  .mcq-option.reveal-correct { border-color: var(--correct) !important; opacity: 0.7; }
+  .mcq-option.reveal-correct .opt-circle { border-color: var(--correct) !important; }
+  .mcq-option.locked { cursor: default; }
+
+  /* Short answer */
+  .short-answer textarea {
+    width: 100%;
+    background: rgba(255,255,255,0.03);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    padding: 12px 14px;
+    resize: vertical;
+    min-height: 70px;
+    transition: border-color 0.2s;
+    line-height: 1.5;
+  }
+  .short-answer textarea:focus { outline: none; border-color: var(--accent); }
+
+  /* Numeric */
+  .numeric-input { display: flex; align-items: center; gap: 10px; }
+  .numeric-input input {
+    background: rgba(255,255,255,0.03);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    padding: 10px 14px;
+    width: 200px;
+    transition: border-color 0.2s;
+  }
+  .numeric-input input:focus { outline: none; border-color: var(--accent); }
+  .numeric-input .unit { color: var(--muted); font-size: 0.85rem; }
+
+  /* Check button */
+  .check-btn {
+    margin-top: 12px;
+    padding: 9px 20px;
+    border-radius: 8px;
+    border: none;
+    background: var(--accent);
+    color: #fff;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    font-size: 0.875rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .check-btn:hover { opacity: 0.88; transform: translateY(-1px); }
+  .check-btn:disabled { opacity: 0.4; cursor: default; transform: none; }
+
+  /* Feedback */
+  .feedback {
+    margin-top: 12px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: 0.875rem;
+    line-height: 1.55;
+    display: none;
+  }
+  .feedback.correct-fb {
+    background: rgba(126,232,162,0.08);
+    border: 1px solid rgba(126,232,162,0.2);
+    color: var(--correct);
+    display: block;
+  }
+  .feedback.wrong-fb {
+    background: rgba(249,111,111,0.08);
+    border: 1px solid rgba(249,111,111,0.2);
+    color: #fca5a5;
+    display: block;
+  }
+  .feedback .model-answer {
+    margin-top: 8px;
+    padding: 10px 12px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 0.85rem;
+  }
+  .feedback .model-answer strong { color: var(--accent2); font-weight: 600; }
+  .fb-icon { font-size: 1rem; }
+
+  /* Score Panel */
+  #score-panel {
+    background: linear-gradient(135deg, #1a2a40, #1e2535);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px 32px;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    text-align: center;
+  }
+  #score-panel h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 800;
+  }
+  #score-display {
+    font-family: 'Syne', sans-serif;
+    font-size: 3.5rem;
+    font-weight: 800;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  #score-message { color: var(--muted); font-size: 0.95rem; }
+  .reset-btn {
+    margin-top: 8px;
+    padding: 10px 28px;
+    border-radius: 8px;
+    border: 1.5px solid var(--accent);
+    background: transparent;
+    color: var(--accent);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .reset-btn:hover { background: var(--accent); color: #fff; }
+
+  /* Floating score */
+  #floating-score {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 50px;
+    padding: 10px 20px;
+    font-family: 'Syne', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--text);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    z-index: 99;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  #floating-score .score-val { color: var(--accent2); }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    header, #topic-nav { padding: 16px; }
+    main { padding: 20px 12px 80px; }
+    .group-header, .question-item { padding: 14px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>⚗️ Year 7 Science -- Practice Questions (Set 2)</h1>
+  <p>A fresh set of practice questions covering Biology, Chemistry, Physics and Ecology. Answer, then check your work!</p>
+  <div id="progress-bar-wrap"><div id="progress-bar"></div></div>
+  <div id="progress-text">0 of 0 answered</div>
+</header>
+
+<div id="topic-nav">
+  <button class="topic-btn active" data-topic="All" onclick="filterTopic('All',this)">All Topics</button>
+  <button class="topic-btn" data-topic="Biology" onclick="filterTopic('Biology',this)">🔬 Biology</button>
+  <button class="topic-btn" data-topic="Chemistry" onclick="filterTopic('Chemistry',this)">⚗️ Chemistry</button>
+  <button class="topic-btn" data-topic="Physics" onclick="filterTopic('Physics',this)">⚡ Physics</button>
+  <button class="topic-btn" data-topic="Ecology" onclick="filterTopic('Ecology',this)">🌿 Ecology</button>
+</div>
+
+<main id="main-content"></main>
+
+<div id="floating-score">⭐ Score: <span class="score-val" id="fs-correct">0</span> / <span id="fs-total">0</span></div>
+
+<script>
+// -----------------------------------------
+// QUESTION DATA
+// -----------------------------------------
+const groups = [
+
+  // -- BIOLOGY: Cells --
+  {
+    id: 'bio-cells',
+    topic: 'Biology',
+    title: 'Plant & Animal Cells',
+    subtitle: 'Similar to: comparing cell structures and their functions',
+    questions: [
+      {
+        type: 'mcq',
+        stem: 'Which of the following structures is found in a plant cell but NOT in an animal cell? <span class="marks-badge">1 mark</span>',
+        options: [
+          'Cell membrane',
+          'Mitochondria',
+          'Cell wall',
+          'Nucleus'
+        ],
+        answer: 2,
+        feedback: 'Plant cells have a cell wall (made of cellulose), a vacuole, and chloroplasts -- none of which are found in animal cells. Both cell types have a nucleus, cell membrane, and mitochondria.',
+      },
+      {
+        type: 'mcq',
+        stem: 'What is the function of the mitochondria in a cell? <span class="marks-badge">1 mark</span>',
+        options: [
+          'To control what enters and leaves the cell',
+          'To carry out photosynthesis',
+          'To release energy through respiration',
+          'To produce proteins'
+        ],
+        answer: 2,
+        feedback: 'Mitochondria are the site of aerobic respiration, where glucose and oxygen are converted into energy (ATP). They are sometimes called the "powerhouse of the cell".',
+      },
+      {
+        type: 'short',
+        stem: 'A student looks at two cells under a microscope. Cell A has a large central vacuole and chloroplasts; Cell B does not. Identify whether each cell is a plant or animal cell and give a reason for each. <span class="marks-badge">2 marks</span>',
+        answer: 'Cell A is a plant cell -- it has a large vacuole and chloroplasts, which are only found in plant cells. Cell B is an animal cell -- it lacks a vacuole and chloroplasts.',
+        feedback: 'Key plant cell features: cell wall, large central vacuole, chloroplasts. Animal cells lack all three. The presence of chloroplasts is a clear indicator of a plant cell.',
+      },
+    ]
+  },
+
+  // -- BIOLOGY: Reproduction --
+  {
+    id: 'bio-repro',
+    topic: 'Biology',
+    title: 'Reproduction & Life Cycles',
+    subtitle: 'Similar to: sexual vs asexual reproduction and adaptations',
+    questions: [
+      {
+        type: 'mcq',
+        stem: 'Which of the following is an example of asexual reproduction? <span class="marks-badge">1 mark</span>',
+        options: [
+          'A cat giving birth to kittens',
+          'A strawberry plant producing runners',
+          'A flower being pollinated by a bee',
+          'A bird hatching from a fertilised egg'
+        ],
+        answer: 1,
+        feedback: 'Runners (stolons) in strawberry plants are a form of asexual reproduction -- only one parent is involved, and the offspring are genetically identical clones of the parent.',
+      },
+      {
+        type: 'mcq',
+        stem: 'What is the main advantage of sexual reproduction over asexual reproduction? <span class="marks-badge">1 mark</span>',
+        options: [
+          'It produces more offspring more quickly',
+          'It requires less energy',
+          'It produces genetic variation in offspring',
+          'Offspring are always identical to the parent'
+        ],
+        answer: 2,
+        feedback: 'Sexual reproduction combines genetic material from two parents, producing offspring with genetic variation. This variation is important for natural selection and adaptation to changing environments.',
+      },
+      {
+        type: 'short',
+        stem: 'Explain why a population of bacteria that reproduces asexually may struggle to survive if the environment suddenly changes (e.g. a new antibiotic is introduced). <span class="marks-badge">2 marks</span>',
+        answer: 'Because asexual reproduction produces genetically identical offspring, all bacteria have the same genes. If none of them have resistance to the antibiotic, all will be killed. There is no genetic variation for natural selection to act on.',
+        feedback: 'Key points: asexual reproduction = no genetic variation --> all individuals have identical genes --> if one is killed by the antibiotic, all are killed. Variation is the raw material for evolution.',
+      },
+    ]
+  },
+
+  // -- CHEMISTRY: Elements, Compounds & Mixtures --
+  {
+    id: 'chem-elements',
+    topic: 'Chemistry',
+    title: 'Elements, Compounds & Mixtures',
+    subtitle: 'Similar to: identifying substance types and separation methods',
+    questions: [
+      {
+        type: 'mcq',
+        stem: 'Water (H2O) is best described as: <span class="marks-badge">1 mark</span>',
+        options: [
+          'An element, because it contains hydrogen',
+          'A mixture, because it contains two different substances',
+          'A compound, because it contains two elements chemically joined',
+          'An atom, because it is the smallest particle of water'
+        ],
+        answer: 2,
+        feedback: 'Water is a compound -- it is made of hydrogen and oxygen atoms chemically bonded together in a fixed ratio (2:1). A mixture is two or more substances that are NOT chemically combined.',
+      },
+      {
+        type: 'mcq',
+        stem: 'A student has a mixture of sand and salt dissolved in water. Which pair of methods would best separate this into pure sand and pure salt? <span class="marks-badge">2 marks</span>',
+        options: [
+          'Filtration, then distillation',
+          'Filtration, then evaporation',
+          'Evaporation, then filtration',
+          'Chromatography, then condensation'
+        ],
+        answer: 1,
+        feedback: 'First, filter to remove the insoluble sand from the salt solution. Then evaporate the water to leave behind pure salt crystals. Distillation would also work but is more complex than needed here.',
+      },
+      {
+        type: 'short',
+        stem: 'A substance has a fixed melting point of 801 deg C and conducts electricity when melted. Is it an element, compound, or mixture? Justify your answer. <span class="marks-badge">2 marks</span>',
+        answer: 'It is most likely a compound (specifically an ionic compound). A fixed, sharp melting point suggests a pure substance (not a mixture). Conducting electricity when molten (but not solid) is characteristic of an ionic compound, not a mixture.',
+        feedback: 'Key reasoning: mixtures do not have fixed melting points -- they melt over a range. A fixed melting point = pure substance (element or compound). Ionic compounds conduct electricity when molten because ions are free to move.',
+      },
+    ]
+  },
+
+  // -- CHEMISTRY: Combustion & Chemical Reactions --
+  {
+    id: 'chem-combustion',
+    topic: 'Chemistry',
+    title: 'Combustion & Chemical Changes',
+    subtitle: 'Similar to: products of combustion and signs of chemical reactions',
+    questions: [
+      {
+        type: 'mcq',
+        stem: 'When a candle burns completely in plenty of oxygen, which two products are formed? <span class="marks-badge">1 mark</span>',
+        options: [
+          'Carbon monoxide and hydrogen',
+          'Carbon dioxide and water',
+          'Ash and smoke',
+          'Oxygen and nitrogen'
+        ],
+        answer: 1,
+        feedback: 'Complete combustion of a hydrocarbon fuel (like wax) produces carbon dioxide (CO2) and water (H2O). Incomplete combustion, with limited oxygen, produces carbon monoxide (CO) or soot instead.',
+      },
+      {
+        type: 'mcq',
+        stem: 'A student mixes vinegar and baking soda in a beaker. Which observation is the best evidence that a chemical reaction has taken place? <span class="marks-badge">1 mark</span>',
+        options: [
+          'The mixture is still white',
+          'Gas bubbles are produced and the beaker feels colder',
+          'The mixture increases in mass',
+          'The vinegar is still visible'
+        ],
+        answer: 1,
+        feedback: 'Producing gas (CO2 bubbles) and a temperature change are both signs of a chemical reaction. A new substance has been formed (CO2) and energy has been exchanged -- these cannot easily be reversed.',
+      },
+      {
+        type: 'short',
+        stem: 'A student burns magnesium ribbon in air. The magnesium gets lighter and then turns into a white powder. Explain whether this is a physical or chemical change, and give two pieces of evidence from the description. <span class="marks-badge">3 marks</span>',
+        answer: 'This is a chemical change. Evidence: (1) A new substance is formed -- white powder (magnesium oxide), which is different from the original magnesium. (2) The change is not easily reversible. (3) The mass of the solid increases as magnesium reacts with oxygen from the air.',
+        feedback: 'Chemical change indicators: new substance formed (different colour/properties), not easily reversed, energy change. Note: the solid gaining mass is because oxygen from the air is incorporated into the product.',
+      },
+    ]
+  },
+
+  // -- ECOLOGY: Adaptation --
+  {
+    id: 'eco-adapt',
+    topic: 'Ecology',
+    title: 'Adaptation & Survival',
+    subtitle: 'Similar to: explaining how features help organisms survive',
+    questions: [
+      {
+        type: 'mcq',
+        stem: 'A polar bear has a thick layer of fat under its skin and white fur. Which functions do these features serve? <span class="marks-badge">1 mark</span>',
+        options: [
+          'Fat for swimming; white fur for attracting mates',
+          'Fat for insulation and energy store; white fur for camouflage',
+          'Fat for buoyancy; white fur to reflect sunlight',
+          'Fat to store water; white fur for warmth'
+        ],
+        answer: 1,
+        feedback: 'The thick layer of blubber (fat) insulates the polar bear against extreme cold and acts as an energy reserve. White fur provides camouflage against snow and ice, helping them hunt prey.',
+      },
+      {
+        type: 'mcq',
+        stem: 'A cactus has spines instead of leaves, a thick waxy coating, and stores water in its stem. These are adaptations for surviving in: <span class="marks-badge">1 mark</span>',
+        options: [
+          'A tropical rainforest with heavy rainfall',
+          'A deep ocean environment',
+          'A hot, dry desert with little rainfall',
+          'A cold Arctic environment'
+        ],
+        answer: 2,
+        feedback: 'All three features help the cactus survive drought: spines reduce water loss (and deter animals), the waxy coating reduces evaporation, and the thick stem stores water during rare rain events.',
+      },
+      {
+        type: 'short',
+        stem: 'A deep-sea fish lives 2,000 m below the ocean surface where there is no light. Suggest two adaptations this fish might have and explain how each helps it survive. <span class="marks-badge">2 marks</span>',
+        answer: 'Any two of: (1) Large eyes -- to detect any faint bioluminescent light in the darkness. (2) Its own bioluminescence (light-producing organs) -- to attract prey or communicate with mates. (3) A very flexible jaw/large mouth -- to swallow prey of various sizes, since food is scarce. (4) A slow metabolism -- to conserve energy where food is rare.',
+        feedback: 'In the deep sea: no light --> large eyes or bioluminescence; high pressure --> strong bodies; scarce food --> large mouths, slow metabolism, or lures. Credit any two well-explained adaptations.',
+      },
+    ]
+  },
+
+  // -- ECOLOGY: Human Impact --
+  {
+    id: 'eco-human',
+    topic: 'Ecology',
+    title: 'Human Impact on Ecosystems',
+    subtitle: 'Similar to: deforestation, pollution and biodiversity questions',
+    questions: [
+      {
+        type: 'mcq',
+        stem: 'Deforestation leads to a reduction in biodiversity. Which of the following best explains why? <span class="marks-badge">1 mark</span>',
+        options: [
+          'Trees produce oxygen which all animals need',
+          'Many species lose their habitat and food sources, causing population decline',
+          'Deforestation always causes flooding, which drowns animals',
+          'Removing trees increases sunlight, which is harmful to wildlife'
+        ],
+        answer: 1,
+        feedback: 'Trees provide habitat, shelter, and food for thousands of species. When they are removed, all the organisms that depended on them (insects, birds, mammals, fungi) lose their homes and food sources.',
+      },
+      {
+        type: 'mcq',
+        stem: 'Which of the following is a consequence of excess fertiliser running off farmland into a river (a process called eutrophication)? <span class="marks-badge">2 marks</span>',
+        options: [
+          'Fish populations increase because there is more food',
+          'Algae grows rapidly, blocks light, plants die, bacteria increase and oxygen levels fall, causing fish to die',
+          'The river water becomes drinkable',
+          'Sediment settles and the river clears'
+        ],
+        answer: 1,
+        feedback: 'Eutrophication sequence: excess nitrates --> algal bloom --> light blocked --> aquatic plants die --> bacteria decompose dead plants --> bacteria use up oxygen --> fish and other organisms suffocate and die.',
+      },
+      {
+        type: 'short',
+        stem: 'Suggest two ways that humans can reduce the negative impact of farming on local ecosystems. For each, explain how it helps. <span class="marks-badge">2 marks</span>',
+        answer: 'Any two of: (1) Using less fertiliser / using organic fertiliser -- reduces eutrophication of waterways. (2) Leaving hedgerows -- provides habitat and food corridors for wildlife. (3) Crop rotation -- maintains soil health and reduces need for pesticides. (4) Creating wildlife strips at field edges -- gives wildflowers and insects space to survive.',
+        feedback: 'Good answers include a specific action AND a clear explanation of how it benefits the ecosystem. Vague answers like "be more careful" don\'\2 score marks -- the mechanism matters.',
+      },
+    ]
+  },
+
+  // -- PHYSICS: Speed & Motion --
+  {
+    id: 'phys-speed',
+    topic: 'Physics',
+    title: 'Speed, Distance & Time',
+    subtitle: 'Similar to: using the speed equation and interpreting distance-time graphs',
+    questions: [
+      {
+        type: 'mcq',
+        stem: 'A car travels 150 km in 2 hours. What is its average speed? <span class="marks-badge">1 mark</span>',
+        options: [
+          '300 km/h',
+          '75 km/h',
+          '152 km/h',
+          '75 m/s'
+        ],
+        answer: 1,
+        feedback: 'Speed = Distance / Time = 150 km / 2 h = 75 km/h. Be careful with units -- because distance is in km and time in hours, the answer is in km/h.',
+      },
+      {
+        type: 'numeric',
+        stem: 'A runner completes a 400 m race in 50 seconds. Calculate their average speed in m/s. <span class="marks-badge">2 marks</span>',
+        unit: 'm/s',
+        answer: 8,
+        tolerance: 0.1,
+        feedback: 'Speed = Distance / Time = 400 m / 50 s = 8 m/s.',
+      },
+      {
+        type: 'short',
+        stem: 'On a distance-time graph, what does a horizontal (flat) line tell you about the motion of an object? What does a steeper line tell you? <span class="marks-badge">2 marks</span>',
+        answer: 'A horizontal line means the object is stationary (not moving) -- distance is not changing over time. A steeper line means the object is moving at a greater speed, because it covers more distance in the same amount of time.',
+        feedback: 'Gradient of a distance-time graph = speed. Horizontal line --> gradient = 0 --> stationary. Steeper gradient --> greater speed. A straight diagonal line = constant speed.',
+      },
+    ]
+  },
+
+  // -- PHYSICS: Energy --
+  {
+    id: 'phys-energy',
+    topic: 'Physics',
+    title: 'Energy Stores & Transfers',
+    subtitle: 'Similar to: identifying energy stores and describing energy transfers',
+    questions: [
+      {
+        type: 'mcq',
+        stem: 'A book resting on a high shelf has energy stored as: <span class="marks-badge">1 mark</span>',
+        options: [
+          'Kinetic energy',
+          'Chemical energy',
+          'Gravitational potential energy',
+          'Elastic potential energy'
+        ],
+        answer: 2,
+        feedback: 'Objects that are high up (in a gravitational field) store gravitational potential energy (GPE). If the book falls, GPE is transferred to kinetic energy.',
+      },
+      {
+        type: 'mcq',
+        stem: 'A torch is switched on. Which of the following correctly describes the energy transfer? <span class="marks-badge">1 mark</span>',
+        options: [
+          'Kinetic --> Light',
+          'Chemical --> Light + Thermal (heat)',
+          'Electrical --> Chemical',
+          'Thermal --> Light + Chemical'
+        ],
+        answer: 1,
+        feedback: 'In a torch, chemical energy stored in the batteries is transferred to light energy (useful) and thermal energy (wasted as heat). This is a chemical --> light + thermal transfer.',
+      },
+      {
+        type: 'numeric',
+        stem: 'A 2 kg ball is lifted to a height of 5 m. Calculate its gravitational potential energy. (GPE = mass x gravitational field strength x height; g = 10 N/kg) <span class="marks-badge">2 marks</span>',
+        unit: 'J',
+        answer: 100,
+        tolerance: 1,
+        feedback: 'GPE = m x g x h = 2 kg x 10 N/kg x 5 m = 100 J.',
+      },
+    ]
+  },
+];
+
+// -----------------------------------------
+// RENDER
+// -----------------------------------------
+let totalQ = 0;
+let answeredQ = 0;
+let correctQ = 0;
+
+const topicColors = {
+  Biology: 'bio',
+  Chemistry: 'chem',
+  Physics: 'phys',
+  Ecology: 'eco',
+};
+
+function render() {
+  const main = document.getElementById('main-content');
+  main.innerHTML = '';
+  totalQ = 0;
+
+  groups.forEach((group, gi) => {
+    const col = topicColors[group.topic];
+    const div = document.createElement('div');
+    div.className = 'question-group';
+    div.dataset.topic = group.topic;
+
+    let qs = '';
+    group.questions.forEach((q, qi) => {
+      const qid = `q-${gi}-${qi}`;
+      qs += renderQuestion(q, qid);
+      totalQ++;
+    });
+
+    div.innerHTML = `
+      <div class="group-header">
+        <div class="q-number ${col}-num">${gi + 1}</div>
+        <div>
+          <span class="section-label ${col}-label">${group.topic}</span>
+          <h3>${group.title}</h3>
+          <p>${group.subtitle}</p>
+        </div>
+      </div>
+      ${qs}
+    `;
+    main.appendChild(div);
+  });
+
+  updateProgress();
+  document.getElementById('fs-total').textContent = totalQ;
+}
+
+function renderQuestion(q, qid) {
+  let inputHtml = '';
+  if (q.type === 'mcq') {
+    let opts = q.options.map((o, i) =>
+      `<button class="mcq-option" data-qi="${qid}" data-idx="${i}" onclick="selectMCQ('${qid}',${i})">
+        <span class="opt-circle">${String.fromCharCode(65+i)}</span> ${o}
+      </button>`
+    ).join('');
+    inputHtml = `<div class="mcq-options" id="${qid}-opts">${opts}</div>`;
+  } else if (q.type === 'short') {
+    inputHtml = `<div class="short-answer"><textarea id="${qid}-ta" placeholder="Write your answer here..." rows="3"></textarea></div>`;
+  } else if (q.type === 'numeric') {
+    inputHtml = `<div class="numeric-input"><input type="number" id="${qid}-num" placeholder="Your answer..." step="any"><span class="unit">${q.unit}</span></div>`;
+  }
+
+  const btnLabel = q.type === 'short' ? '&#10003; Show Model Answer' : '&#10003; Check Answer';
+
+  return `
+    <div class="question-item" id="${qid}">
+      <p class="q-stem">${q.stem}</p>
+      ${inputHtml}
+      <button class="check-btn" id="${qid}-btn" onclick="checkAnswer('${qid}')">
+        ${btnLabel}
+      </button>
+      <div class="feedback" id="${qid}-fb"></div>
+    </div>
+  `;
+}
+
+// -----------------------------------------
+// INTERACTIONS
+// -----------------------------------------
+const state = {};
+
+function selectMCQ(qid, idx) {
+  if (state[qid] && state[qid].answered) return;
+  document.querySelectorAll(`[data-qi="${qid}"]`).forEach(el => el.classList.remove('selected'));
+  document.querySelector(`[data-qi="${qid}"][data-idx="${idx}"]`).classList.add('selected');
+  if (!state[qid]) state[qid] = {};
+  state[qid].selected = idx;
+}
+
+function checkAnswer(qid) {
+  if (state[qid] && state[qid].answered) return;
+
+  let q, found = false;
+  groups.forEach((g, gi) => {
+    g.questions.forEach((question, qi) => {
+      if (`q-${gi}-${qi}` === qid) { q = question; found = true; }
+    });
+  });
+  if (!found) return;
+
+  const fb = document.getElementById(`${qid}-fb`);
+  const btn = document.getElementById(`${qid}-btn`);
+  btn.disabled = true;
+
+  if (!state[qid]) state[qid] = {};
+  state[qid].answered = true;
+  answeredQ++;
+
+  if (q.type === 'mcq') {
+    const sel = state[qid].selected;
+    if (sel === undefined) { btn.disabled = false; state[qid].answered = false; answeredQ--; return; }
+
+    const opts = document.querySelectorAll(`[data-qi="${qid}"]`);
+    opts.forEach(el => el.classList.add('locked'));
+
+    const isCorrect = sel === q.answer;
+    opts[sel].classList.remove('selected');
+    opts[sel].classList.add(isCorrect ? 'correct-chosen' : 'wrong-chosen');
+    if (!isCorrect) opts[q.answer].classList.add('reveal-correct');
+
+    if (isCorrect) { correctQ++; showFeedback(fb, true, q.feedback); }
+    else { showFeedback(fb, false, q.feedback); }
+
+  } else if (q.type === 'short') {
+    correctQ++;
+    showFeedback(fb, null, q.feedback, q.answer);
+
+  } else if (q.type === 'numeric') {
+    const val = parseFloat(document.getElementById(`${qid}-num`).value);
+    if (isNaN(val)) { btn.disabled = false; state[qid].answered = false; answeredQ--; return; }
+    const tol = q.tolerance || 0;
+    const isCorrect = Math.abs(val - q.answer) <= tol;
+    if (isCorrect) { correctQ++; showFeedback(fb, true, q.feedback); }
+    else { showFeedback(fb, false, q.feedback, `Correct answer: ${q.answer} ${q.unit}`); }
+  }
+
+  updateProgress();
+}
+
+function showFeedback(el, correct, text, modelAnswer) {
+  if (correct === null) {
+    el.className = 'feedback correct-fb';
+    el.innerHTML = `<span class="fb-icon">&#128203;</span> <strong>Model Answer:</strong>
+      <div class="model-answer"><strong>Mark scheme:</strong> ${modelAnswer || text}<br><br><em>${text}</em></div>`;
+  } else if (correct) {
+    el.className = 'feedback correct-fb';
+    el.innerHTML = `<span class="fb-icon">&#10003;</span> <strong>Correct!</strong><div class="model-answer">${text}</div>`;
+  } else {
+    el.className = 'feedback wrong-fb';
+    const ma = modelAnswer
+      ? `<div class="model-answer"><strong>Correct answer:</strong> ${modelAnswer}<br><br>${text}</div>`
+      : `<div class="model-answer">${text}</div>`;
+    el.innerHTML = `<span class="fb-icon">&#10007;</span> <strong>Not quite.</strong>${ma}`;
+  }
+}
+
+function updateProgress() {
+  const pct = totalQ > 0 ? (answeredQ / totalQ) * 100 : 0;
+  document.getElementById('progress-bar').style.width = pct + '%';
+  document.getElementById('progress-text').textContent = `${answeredQ} of ${totalQ} answered`;
+  document.getElementById('fs-correct').textContent = correctQ;
+}
+
+function filterTopic(topic, btn) {
+  document.querySelectorAll('.topic-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.question-group').forEach(g => {
+    g.classList.toggle('hidden', topic !== 'All' && g.dataset.topic !== topic);
+  });
+}
+
+render();
+</script>
+</body>
+</html>
